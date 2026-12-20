@@ -3,13 +3,20 @@
 Chatter (comments, likes and kevsrobots accounts) for kevsrobots.com, served at chatter.kevsrobots.com and
 accounts.kevsrobots.com through the Cloudflare tunnel in this stack. Source: https://github.com/kevinmcaleer/chatter
 
-## Update a node
+## Updates
+
+Automatic. Every merge to Chatter's main publishes `ghcr.io/kevinmcaleer/chatter:main`, and the Watchtower on each
+node (`../watchtower`) restarts Chatter on it within about five minutes.
+
+## First time on a node
 
 ```
-cd ~/ClusteredPi/stacks/chatter
+cd ~/ClusteredPi && git pull
+cd stacks/chatter
 docker compose pull && docker compose up -d
 ```
 
-First time on a node, copy `.env.example` to `.env` and fill it in. Never add `--remove-orphans`.
+Copy `.env.example` to `.env` and fill it in first if the node has none. Never add `--remove-orphans`. Then start
+`../watchtower` once if the node doesn't run it yet.
 
-Build and publish a new image from the Chatter repo first: `docker compose build && docker compose push`.
+To pin a build, set `CHATTER_IMAGE=ghcr.io/kevinmcaleer/chatter:sha-<commit>` in `.env` and `docker compose up -d`.

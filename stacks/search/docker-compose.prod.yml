@@ -12,6 +12,20 @@
 #   data/live/    what the API serves; replaced only when a reindex succeeds
 #
 # ---------------------------------------------------------------------------
+# Automatic updates
+# ---------------------------------------------------------------------------
+# kevsrobots.com's .github/workflows/publish-search-image.yml builds the site,
+# indexes it and publishes ghcr.io/kevinmcaleer/kevsrobots-search:main on every
+# search_app merge and nightly. The node's Watchtower (../watchtower) restarts
+# search on it, and the image carries its own index, so nothing below is needed
+# for a normal deploy. First time on a node:
+#   docker compose -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.prod.yml up -d
+# and start ../watchtower if the node doesn't run it yet.
+#
+# The manual notes below predate that.
+#
+# ---------------------------------------------------------------------------
 # Deploying a code change (fast - the image no longer contains an index)
 # ---------------------------------------------------------------------------
 #   docker compose -f docker-compose.prod.yml pull
@@ -39,7 +53,12 @@
 
 services:
   search:
-    image: 192.168.2.1:5000/search:latest
+    # Set SEARCH_IMAGE in .env to pin a build (ghcr.io/kevinmcaleer/kevsrobots-search:sha-<commit>).
+    image: ${SEARCH_IMAGE:-ghcr.io/kevinmcaleer/kevsrobots-search:main}
+    labels:
+      # Watchtower updates only labelled containers; it restarts the cloudflared
+      # sidecar onto the new container because it shares this one's network.
+      - com.centurylinklabs.watchtower.enable=true
     env_file: .env
     # The cloudflared sidecar shares this container's network namespace, and a
     # container in that mode CANNOT set its own hostname - Docker rejects it

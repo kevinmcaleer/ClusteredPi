@@ -1,0 +1,25 @@
+# Watchtower: restarts labelled containers on this node when a new image is
+# published. One per node is enough: it updates every container on the node
+# that carries the label com.centurylinklabs.watchtower.enable=true (Chatter,
+# search, projects-api, Nibsy, noodleplanner, BetterCAD...) and nothing else.
+# See README.md for the first-time steps.
+
+services:
+  watchtower:
+    # Maintained fork of containrrr/watchtower (archived), as noodleplanner and BetterCAD use.
+    image: nickfedor/watchtower:1.25.1
+    container_name: watchtower
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/London
+      # Only containers with the label, never cloudflared, databases or anything else.
+      - WATCHTOWER_LABEL_ENABLE=true
+      # Check every 5 minutes. A merge takes longer than that to build anyway.
+      - WATCHTOWER_POLL_INTERVAL=300
+      # Remove the old image after an update, so the Pis' SD cards don't fill up.
+      - WATCHTOWER_CLEANUP=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # GHCR login written by `docker login ghcr.io` (README.md). Needed while
+      # any of the images is private; harmless once they are all public.
+      - ${HOME}/.docker/config.json:/config.json:ro
