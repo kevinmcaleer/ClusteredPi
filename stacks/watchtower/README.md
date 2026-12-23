@@ -11,6 +11,7 @@ finishing.
 | Search | `ghcr.io/kevinmcaleer/kevsrobots-search:main` | kevsrobots.com `publish-search-image.yml` (also nightly) | `ClusteredPi/stacks/search/docker-compose.prod.yml` |
 | Projects API | `ghcr.io/kevinmcaleer/kevsrobots-projects-api:main` | kevsrobots.com `publish-projects-api-image.yml` | `kevsrobots.com/stacks/projects-api` |
 | Nibsy API | `ghcr.io/kevinmcaleer/kevsrobots-nibsy-api:main` | kevsrobots.com `publish-nibsy-api-image.yml` | `kevsrobots.com/stacks/nibsy-api` |
+| Countdown | `ghcr.io/kevinmcaleer/kevsrobots-countdown:main` | kevsrobots.com `publish-countdown-image.yml` | `kevsrobots.com/stacks/countdown` |
 
 Only containers labelled `com.centurylinklabs.watchtower.enable=true` are
 touched. Where a `cloudflared` sidecar shares the app's network
@@ -45,6 +46,7 @@ touched. Where a `cloudflared` sidecar shares the app's network
    cd ~/kevsrobots.com && git pull
    (cd stacks/projects-api && docker compose pull && docker compose up -d)
    (cd stacks/nibsy-api && docker compose pull && docker compose up -d)
+   (cd stacks/countdown && docker compose pull && docker compose up -d)
    ```
 
    Only the lines for services that run on that node. Never add
@@ -72,7 +74,7 @@ touched. Where a `cloudflared` sidecar shares the app's network
 
 - **Roll back:** set the service's image variable in its `.env` to a
   `sha-<commit>` tag (`CHATTER_IMAGE`, `SEARCH_IMAGE`, `PROJECTS_API_IMAGE`,
-  `NIBSY_API_IMAGE`) and `docker compose up -d`. A pinned tag never changes,
+  `NIBSY_API_IMAGE`, `COUNTDOWN_IMAGE`) and `docker compose up -d`. A pinned tag never changes,
   so Watchtower leaves it alone. Clear the variable to follow main again.
 - **Search content:** search rebuilds nightly at 03:30 UTC. After a big
   publish, run "Publish search image" by hand from kevsrobots.com's Actions
